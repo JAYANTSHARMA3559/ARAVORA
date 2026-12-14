@@ -11,6 +11,8 @@ test('homepage declares the expected title, collections, and interactive feature
   assert.ok(!html.includes('01 / 05'));
   for (const category of ['basins','temples','sculpture','accessories','decorative']) assert.ok(html.includes(`data-category="${category}"`));
   for (const selector of ['id="enquiry-modal"','id="design-modal"','id="reference-upload"','id="open-studio"']) assert.ok(html.includes(selector));
+  assert.ok(html.includes('class="button button-dark nav-cta" data-open-studio'));
+  assert.ok((html.match(/data-open-studio/g) ?? []).length >= 3, 'all create-design CTAs should open the custom studio form');
 });
 test('test bench and local dev scripts are configured', async () => {
   const [pkg, html, bench] = await Promise.all([read('package.json'), read('test.html'), read('testbench.js')]);

@@ -38,6 +38,17 @@ function openEnquiry(topic = '') {
   openModal(enquiryModal);
 }
 
+function openDesignStudio(event) {
+  event.preventDefault();
+  nav.classList.remove('open');
+  menuButton.setAttribute('aria-expanded', 'false');
+  openModal(designModal);
+}
+
+document.querySelectorAll('[data-open-studio]').forEach(button => {
+  button.addEventListener('click', openDesignStudio);
+});
+
 document.querySelectorAll('[data-enquire]').forEach(button => {
   button.addEventListener('click', () => openEnquiry(button.dataset.enquire));
 });

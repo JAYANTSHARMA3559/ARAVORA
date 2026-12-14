@@ -112,12 +112,12 @@ enquiryForm.addEventListener('submit', async event => {
       status.textContent = 'Thank you. Your enquiry has been sent to our Udaipur studio.';
       enquiryForm.reset();
     } else if (data.configured === false) {
-      status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@aravora.com or use WhatsApp below.';
+      status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@aravora.com or message us on Instagram.';
     } else {
       status.textContent = data.error || 'Could not send right now. Please email hello@aravora.com.';
     }
   } catch {
-    status.textContent = 'Connection error. Please email hello@aravora.com or use WhatsApp below.';
+    status.textContent = 'Connection error. Please email hello@aravora.com or message us on Instagram.';
   } finally {
     submit.disabled = false;
   }
@@ -135,7 +135,26 @@ const conceptFallback = document.querySelector('.concept-art');
 const tweakInput = document.querySelector('#tweak-input');
 const refineButton = document.querySelector('#refine-concept');
 const rateHint = document.querySelector('.rate-hint');
-const whatsappLink = document.querySelector('#studio-whatsapp');
+const instagramLink = document.querySelector('#studio-instagram');
+const instagramToast = document.querySelector('#instagram-copy-toast');
+let instagramMessage = 'Hello ARAVORA, I need a customized marble design. Can you help me bring my idea to life?';
+let instagramToastTimer;
+
+document.querySelectorAll('.instagram-chat').forEach(link => {
+  link.addEventListener('click', async event => {
+    event.preventDefault();
+    window.open(link.href, '_blank', 'noopener,noreferrer');
+    clearTimeout(instagramToastTimer);
+    try {
+      await navigator.clipboard.writeText(instagramMessage);
+      instagramToast.textContent = 'Suggested message copied. Paste it into your Instagram DM with @packora07.';
+    } catch {
+      instagramToast.textContent = `Instagram DM opened. Suggested message: “${instagramMessage}”`;
+    }
+    instagramToast.hidden = false;
+    instagramToastTimer = window.setTimeout(() => { instagramToast.hidden = true; }, 7000);
+  });
+});
 
 let referenceDataUrl = null;
 let generatedConceptDataUrl = null;
@@ -209,7 +228,7 @@ function readStudioPayload(tweak = '') {
   };
 }
 
-function updateWhatsappHref(payload, stoneLabel, finishLabel) {
+function updateInstagramMessage(payload, stoneLabel, finishLabel) {
   const lines = [
     'Hello ARAVORA, I created a custom marble concept in your Design Studio:',
     `• Category: ${payload.category}`,
@@ -219,7 +238,8 @@ function updateWhatsappHref(payload, stoneLabel, finishLabel) {
     `• Brief: ${payload.description}`,
   ];
   if (payload.tweak) lines.push(`• Refinement: ${payload.tweak}`);
-  whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+  instagramMessage = lines.join('\n');
+  instagramLink.href = 'https://ig.me/m/packora07';
 }
 
 async function runConceptGeneration({ tweak = '' } = {}) {
@@ -249,7 +269,7 @@ async function runConceptGeneration({ tweak = '' } = {}) {
 
     document.querySelector('.result-description').textContent =
       `${payload.category} · ${stoneLabel} · ${finishLabel} · ${payload.size}${dimText}. Brief: “${payload.description}”`;
-    updateWhatsappHref(payload, stoneLabel, finishLabel);
+    updateInstagramMessage(payload, stoneLabel, finishLabel);
 
     if (typeof data.remaining === 'number' && typeof data.limit === 'number') {
       rateHint.textContent = `${data.remaining} of ${data.limit} previews left this hour`;
@@ -281,7 +301,7 @@ async function runConceptGeneration({ tweak = '' } = {}) {
     conceptImg.hidden = true;
     conceptFallback.hidden = false;
     conceptResult.hidden = false;
-    updateWhatsappHref(payload);
+    updateInstagramMessage(payload);
   } finally {
     submit.disabled = false;
     refineButton.disabled = false;
@@ -332,12 +352,12 @@ studioLeadForm.addEventListener('submit', async event => {
       status.textContent = 'Design brief sent! Our Udaipur team will review dimensions, stone availability, and reply shortly.';
       studioLeadForm.reset();
     } else if (data.configured === false) {
-      status.textContent = 'Email delivery is not connected yet. Please tap "Chat on WhatsApp" or email hello@aravora.com with your brief.';
+      status.textContent = 'Email delivery is not connected yet. Please use Instagram or email hello@aravora.com with your brief.';
     } else {
-      status.textContent = data.error || 'Could not send brief right now. Please try WhatsApp or email hello@aravora.com.';
+      status.textContent = data.error || 'Could not send brief right now. Please try Instagram or email hello@aravora.com.';
     }
   } catch {
-    status.textContent = 'Connection error. Please try WhatsApp or email hello@aravora.com.';
+    status.textContent = 'Connection error. Please try Instagram or email hello@aravora.com.';
   } finally {
     submit.disabled = false;
   }

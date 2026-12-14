@@ -25,6 +25,15 @@ npm test
 npm run build
 ```
 
+## Design Studio AI & Email Setup (Optional for local dev, required for live AI/email)
+
+Copy `.env.example` to `.env.local` and fill in your credentials:
+
+- **Cloudflare Workers AI** (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) — Uses `FLUX.1 Schnell` for text prompts and `FLUX.2 Klein 4B` when a reference image is uploaded (covered by Cloudflare's 10,000 neurons/day free tier).
+- **Resend** (`RESEND_API_KEY`, `STUDIO_EMAIL_TO`, `STUDIO_EMAIL_FROM`) — Emails submitted Design Studio briefs (with concept & reference images attached) and enquiries to your studio (3,000 emails/month free tier).
+
+Without these keys set, the Design Studio runs in local illustrative preview mode and falls back to email/WhatsApp links.
+
 ## Deploy to Vercel
 
 The repository includes `vercel.json` configured for a Vite static build. From this folder, install the Vercel CLI and deploy:

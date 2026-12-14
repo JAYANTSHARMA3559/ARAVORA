@@ -1,7 +1,24 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'node:path';
+import { handleGenerateConcept, handleSubmitDesign } from './lib/http-helpers.js';
+
+function aravoraLocalApiPlugin() {
+  return {
+    name: 'aravora-local-api',
+    configureServer(server) {
+      const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') };
+      server.middlewares.use(async (req, res, next) => {
+        const url = req.url?.split('?')[0];
+        if (url === '/api/generate-concept') return handleGenerateConcept(req, res, env);
+        if (url === '/api/submit-design') return handleSubmitDesign(req, res, env);
+        return next();
+      });
+    },
+  };
+}
 
 export default defineConfig({
+  plugins: [aravoraLocalApiPlugin()],
   server: { host: '127.0.0.1', port: 4174, strictPort: true },
   preview: { host: '127.0.0.1', port: 4174, strictPort: true },
   build: {

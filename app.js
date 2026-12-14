@@ -4,6 +4,7 @@ const enquiryModal = document.querySelector('#enquiry-modal');
 const designModal = document.querySelector('#design-modal');
 const enquiryForm = document.querySelector('#enquiry-form');
 const designForm = document.querySelector('#design-form');
+const studioLeadForm = document.querySelector('#studio-lead-form');
 
 document.querySelector('#year').textContent = new Date().getFullYear();
 
@@ -14,78 +15,319 @@ menuButton.addEventListener('click', () => {
   nav.classList.toggle('open', !expanded);
 });
 nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-  nav.classList.remove('open'); menuButton.setAttribute('aria-expanded', 'false');
+  nav.classList.remove('open');
+  menuButton.setAttribute('aria-expanded', 'false');
 }));
 
 function openModal(modal) {
-  modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
-  modal.querySelector('input,textarea,select,button')?.focus();
+  modal.querySelector('input:not([type="hidden"]),textarea,select,button:not(.modal-close)')?.focus();
 }
+
 function closeModal(modal) {
-  modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
   if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = '';
 }
+
 function openEnquiry(topic = '') {
   const message = enquiryForm.elements.message;
   if (topic && !message.value) message.value = `I'm interested in ${topic}. `;
   openModal(enquiryModal);
 }
 
-document.querySelectorAll('[data-enquire]').forEach(button => button.addEventListener('click', () => openEnquiry(button.dataset.enquire)));
-document.querySelectorAll('.modal-close').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal-backdrop'))));
-document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.addEventListener('click', event => {
-  if (event.target === backdrop) closeModal(backdrop);
-}));
+document.querySelectorAll('[data-enquire]').forEach(button => {
+  button.addEventListener('click', () => openEnquiry(button.dataset.enquire));
+});
+document.querySelectorAll('.modal-close').forEach(button => {
+  button.addEventListener('click', () => closeModal(button.closest('.modal-backdrop')));
+});
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', event => {
+    if (event.target === backdrop) closeModal(backdrop);
+  });
+});
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
 });
 
 document.querySelectorAll('.filter').forEach(filter => filter.addEventListener('click', () => {
-  document.querySelector('.filter.active')?.classList.remove('active'); filter.classList.add('active');
+  document.querySelector('.filter.active')?.classList.remove('active');
+  filter.classList.add('active');
   document.querySelectorAll('.product-card').forEach(card => {
     card.hidden = filter.dataset.filter !== 'all' && card.dataset.category !== filter.dataset.filter;
   });
 }));
 
-enquiryForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const status = enquiryForm.querySelector('.form-status');
-  status.textContent = 'Your note is ready. This demo has no enquiry service connected yet—please email hello@aravora.com to reach the studio.';
-  enquiryForm.reset();
+// Pill button groups inside Design Studio (category & scale)
+document.querySelectorAll('[data-pill-target]').forEach(group => {
+  const targetName = group.dataset.pillTarget;
+  const hiddenInput = designForm.elements[targetName];
+  group.querySelectorAll('.studio-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      group.querySelector('.studio-pill.active')?.classList.remove('active');
+      pill.classList.add('active');
+      if (hiddenInput) hiddenInput.value = pill.dataset.value;
+    });
+  });
 });
 
+// General enquiry submission via /api/submit-design with graceful fallback
+enquiryForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = enquiryForm.querySelector('.form-status');
+  const submit = enquiryForm.querySelector('button[type="submit"]');
+  const formData = new FormData(enquiryForm);
+
+  submit.disabled = true;
+  status.textContent = 'Sending your note to our studio…';
+
+  try {
+    const res = await fetch('/api/submit-design', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'enquiry',
+        name: formData.get('name'),
+        email: formData.get('email'),
+        country: formData.get('country'),
+        message: formData.get('message'),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      status.textContent = 'Thank you. Your enquiry has been sent to our Udaipur studio.';
+      enquiryForm.reset();
+    } else if (data.configured === false) {
+      status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@aravora.com or use WhatsApp below.';
+    } else {
+      status.textContent = data.error || 'Could not send right now. Please email hello@aravora.com.';
+    }
+  } catch {
+    status.textContent = 'Connection error. Please email hello@aravora.com or use WhatsApp below.';
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+// Design Studio state & image compression
 document.querySelector('#open-studio').addEventListener('click', () => openModal(designModal));
+
 const upload = document.querySelector('#reference-upload');
 const preview = document.querySelector('.reference-preview');
-let previewUrl;
-upload.addEventListener('change', () => {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
+const clearUploadBtn = document.querySelector('#clear-reference');
+const conceptResult = document.querySelector('.concept-result');
+const conceptImg = document.querySelector('.concept-image');
+const conceptFallback = document.querySelector('.concept-art');
+const tweakInput = document.querySelector('#tweak-input');
+const refineButton = document.querySelector('#refine-concept');
+const rateHint = document.querySelector('.rate-hint');
+const whatsappLink = document.querySelector('#studio-whatsapp');
+
+let referenceDataUrl = null;
+let generatedConceptDataUrl = null;
+let lastStudioPayload = null;
+
+function compressImageFile(file, maxEdge = 1024) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+      resolve(canvas.toDataURL('image/jpeg', 0.84));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not read the selected image.'));
+    };
+    img.src = objectUrl;
+  });
+}
+
+function resetReferenceUpload() {
+  upload.value = '';
+  referenceDataUrl = null;
+  preview.hidden = true;
+  preview.replaceChildren();
+  clearUploadBtn.hidden = true;
+}
+
+upload.addEventListener('change', async () => {
   const file = upload.files?.[0];
-  if (!file) { preview.hidden = true; preview.innerHTML = ''; return; }
-  if (!file.type.startsWith('image/')) { upload.value = ''; preview.hidden = true; return; }
-  previewUrl = URL.createObjectURL(file);
-  preview.innerHTML = `<img src="${previewUrl}" alt="Your uploaded reference image preview">`;
-  preview.hidden = false;
+  if (!file || !file.type.startsWith('image/')) {
+    resetReferenceUpload();
+    return;
+  }
+  try {
+    referenceDataUrl = await compressImageFile(file);
+    const imgEl = document.createElement('img');
+    imgEl.src = referenceDataUrl;
+    imgEl.alt = 'Your uploaded reference image preview';
+    preview.replaceChildren(imgEl);
+    preview.hidden = false;
+    clearUploadBtn.hidden = false;
+  } catch {
+    resetReferenceUpload();
+  }
 });
+
+clearUploadBtn.addEventListener('click', resetReferenceUpload);
+
+function readStudioPayload(tweak = '') {
+  const formData = new FormData(designForm);
+  return {
+    category: String(formData.get('category') || 'Basin'),
+    description: String(formData.get('description') || '').trim(),
+    stone: String(formData.get('stone') || 'makrana-white'),
+    finish: String(formData.get('finish') || 'honed-matte'),
+    size: String(formData.get('size') || 'standard'),
+    dimensions: String(formData.get('dimensions') || '').trim(),
+    placement: String(formData.get('placement') || 'indoor'),
+    tweak: String(tweak || '').trim(),
+    referenceImage: referenceDataUrl,
+  };
+}
+
+function updateWhatsappHref(payload, stoneLabel, finishLabel) {
+  const lines = [
+    'Hello ARAVORA, I created a custom marble concept in your Design Studio:',
+    `• Category: ${payload.category}`,
+    `• Stone: ${stoneLabel || payload.stone}`,
+    `• Finish: ${finishLabel || payload.finish}`,
+    `• Scale: ${payload.size}${payload.dimensions ? ` (${payload.dimensions})` : ''}`,
+    `• Brief: ${payload.description}`,
+  ];
+  if (payload.tweak) lines.push(`• Refinement: ${payload.tweak}`);
+  whatsappLink.href = `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+async function runConceptGeneration({ tweak = '' } = {}) {
+  const submit = designForm.querySelector('button[type="submit"]');
+  const status = designForm.querySelector('.design-status');
+  const payload = readStudioPayload(tweak);
+  lastStudioPayload = payload;
+
+  submit.disabled = true;
+  refineButton.disabled = true;
+  submit.textContent = 'Creating marble concept…';
+  status.textContent = payload.referenceImage
+    ? 'Transforming your reference into Indian marble…'
+    : 'Rendering your marble concept…';
+
+  try {
+    const res = await fetch('/api/generate-concept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+
+    const stoneLabel = data.stoneLabel || designForm.querySelector('input[name="stone"]:checked')?.parentElement?.textContent?.trim() || payload.stone;
+    const finishLabel = data.finishLabel || designForm.querySelector('select[name="finish"] option:checked')?.textContent || payload.finish;
+    const dimText = payload.dimensions ? ` · ${payload.dimensions}` : '';
+
+    document.querySelector('.result-description').textContent =
+      `${payload.category} · ${stoneLabel} · ${finishLabel} · ${payload.size}${dimText}. Brief: “${payload.description}”`;
+    updateWhatsappHref(payload, stoneLabel, finishLabel);
+
+    if (typeof data.remaining === 'number' && typeof data.limit === 'number') {
+      rateHint.textContent = `${data.remaining} of ${data.limit} previews left this hour`;
+    }
+
+    if (res.ok && data.ok && data.imageDataUrl) {
+      generatedConceptDataUrl = data.imageDataUrl;
+      conceptImg.src = data.imageDataUrl;
+      conceptImg.hidden = false;
+      conceptFallback.hidden = true;
+      conceptResult.hidden = false;
+      status.textContent = 'Concept preview ready. You can refine it or send it straight to our studio.';
+    } else if (data.configured === false) {
+      generatedConceptDataUrl = null;
+      conceptImg.hidden = true;
+      conceptFallback.hidden = false;
+      conceptResult.hidden = false;
+      status.textContent = 'Showing local illustrative preview (live AI rendering will activate once Cloudflare keys are connected).';
+    } else {
+      status.textContent = data.error || 'Could not generate preview right now. You can still send your brief directly below.';
+      conceptResult.hidden = false;
+      if (!generatedConceptDataUrl) {
+        conceptImg.hidden = true;
+        conceptFallback.hidden = false;
+      }
+    }
+  } catch {
+    status.textContent = 'Local preview mode: network unavailable or server offline.';
+    conceptImg.hidden = true;
+    conceptFallback.hidden = false;
+    conceptResult.hidden = false;
+    updateWhatsappHref(payload);
+  } finally {
+    submit.disabled = false;
+    refineButton.disabled = false;
+    submit.innerHTML = 'Create another concept <span>↗</span>';
+  }
+}
 
 designForm.addEventListener('submit', event => {
   event.preventDefault();
-  const submit = designForm.querySelector('button[type="submit"]');
-  const status = designForm.querySelector('.design-status');
-  const formData = new FormData(designForm);
-  submit.disabled = true; submit.textContent = 'Preparing your concept…';
-  status.textContent = 'Putting your design notes together…';
-  window.setTimeout(() => {
-    const description = String(formData.get('description')).trim();
-    const category = formData.get('category');
-    document.querySelector('.result-description').textContent = `${category} · ${formData.get('tone')} stone · ${formData.get('finish')}. Your brief: “${description}”`;
-    document.querySelector('.concept-result').hidden = false;
-    status.textContent = 'Concept preview ready. This is an illustrative local placeholder, not an AI-generated image.';
-    submit.disabled = false; submit.innerHTML = 'Generate another direction <span>↗</span>';
-  }, 700);
+  runConceptGeneration();
 });
-document.querySelector('.result-enquire').addEventListener('click', () => {
-  const info = document.querySelector('.result-description').textContent;
-  closeModal(designModal); enquiryForm.elements.message.value = `I'd like to discuss this concept: ${info}`; openEnquiry();
+
+refineButton.addEventListener('click', () => {
+  const tweak = tweakInput.value.trim();
+  if (!tweak) {
+    tweakInput.focus();
+    return;
+  }
+  runConceptGeneration({ tweak });
+});
+
+studioLeadForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const status = studioLeadForm.querySelector('.lead-status');
+  const submit = studioLeadForm.querySelector('button[type="submit"]');
+  const leadData = new FormData(studioLeadForm);
+  const current = lastStudioPayload || readStudioPayload(tweakInput.value);
+
+  submit.disabled = true;
+  status.textContent = 'Sending your concept and specs to our Udaipur studio…';
+
+  try {
+    const res = await fetch('/api/submit-design', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'studio',
+        name: leadData.get('name'),
+        email: leadData.get('email'),
+        whatsapp: leadData.get('whatsapp'),
+        country: leadData.get('country'),
+        ...current,
+        conceptImage: generatedConceptDataUrl,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      status.textContent = 'Design brief sent! Our Udaipur team will review dimensions, stone availability, and reply shortly.';
+      studioLeadForm.reset();
+    } else if (data.configured === false) {
+      status.textContent = 'Email delivery is not connected yet. Please tap "Chat on WhatsApp" or email hello@aravora.com with your brief.';
+    } else {
+      status.textContent = data.error || 'Could not send brief right now. Please try WhatsApp or email hello@aravora.com.';
+    }
+  } catch {
+    status.textContent = 'Connection error. Please try WhatsApp or email hello@aravora.com.';
+  } finally {
+    submit.disabled = false;
+  }
 });

@@ -2,5 +2,8 @@ node_modules/
 dist/
 .vercel/
 npm-debug.log*
+.env
+.env.local
+.env.*.local
 
 .vercel

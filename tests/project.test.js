@@ -6,6 +6,9 @@ const read = (file) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 test('homepage declares the expected title, collections, and interactive features', async () => {
   const html = await read('index.html');
   assert.match(html, /<title>ARAVORA/);
+  assert.match(html, /rel="icon"[^>]*href="\/favicon\.svg"/);
+  assert.match(html, /property="og:image"/);
+  assert.ok(!html.includes('01 / 05'));
   for (const category of ['basins','temples','sculpture','accessories','decorative']) assert.ok(html.includes(`data-category="${category}"`));
   for (const selector of ['id="enquiry-modal"','id="design-modal"','id="reference-upload"','id="open-studio"']) assert.ok(html.includes(selector));
 });

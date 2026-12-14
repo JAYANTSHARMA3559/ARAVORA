@@ -35,4 +35,4 @@
   .stone-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tweak-row{flex-direction:column}
 }
-.instagram-hint{font-size:9px;color:#77766e;line-height:1.7;margin:8px auto 0;max-width:420px}.copy-toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:14px 18px;background:#282923;color:#fff;font-size:11px;line-height:1.6;box-shadow:0 8px 28px #0003}.copy-toast[hidden]{display:none}
+.copy-toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:14px 18px;background:#282923;color:#fff;font-size:11px;line-height:1.6;box-shadow:0 8px 28px #0003}.copy-toast[hidden]{display:none}

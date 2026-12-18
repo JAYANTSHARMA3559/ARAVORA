@@ -2,6 +2,7 @@ const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.main-nav');
 const enquiryModal = document.querySelector('#enquiry-modal');
 const designModal = document.querySelector('#design-modal');
+const workLightbox = document.querySelector('#work-lightbox');
 const enquiryForm = document.querySelector('#enquiry-form');
 const designForm = document.querySelector('#design-form');
 const studioLeadForm = document.querySelector('#studio-lead-form');
@@ -40,6 +41,7 @@ function openEnquiry(topic = '') {
 
 function openDesignStudio(event) {
   event.preventDefault();
+  if (workLightbox.classList.contains('open')) closeModal(workLightbox);
   nav.classList.remove('open');
   menuButton.setAttribute('aria-expanded', 'false');
   openModal(designModal);
@@ -71,6 +73,46 @@ document.querySelectorAll('.filter').forEach(filter => filter.addEventListener('
     card.hidden = filter.dataset.filter !== 'all' && card.dataset.category !== filter.dataset.filter;
   });
 }));
+
+// Commissioned work gallery: category folders keep the archive easy to grow.
+const workAssets = import.meta.glob('./src/assets/work/**/*.webp', { eager: true, query: '?url', import: 'default' });
+const workItems = Object.entries(workAssets).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([path, src], index) => {
+  const category = path.split('/').at(-2);
+  const number = path.match(/piece-(\d+)\.webp$/)?.[1];
+  const title = number ? `Piece ${number}` : `Piece ${String(index + 1).padStart(2, '0')}`;
+  return { src, category, title, index };
+});
+const workGrid = document.querySelector('#work-grid');
+const categoryNames = { 'sacred-reliefs': 'Sacred & Reliefs', sculptures: 'Sculptures', 'objects-decor': 'Objects & Decor' };
+workGrid.innerHTML = workItems.map(item => `
+  <article class="work-card" data-category="${item.category}">
+    <button class="work-image" type="button" data-work-item="${item.index}" aria-label="View ${item.title}, ${categoryNames[item.category]}">
+      <img src="${item.src}" alt="${item.title}, handcrafted Indian marble ${categoryNames[item.category].toLowerCase()} piece" loading="lazy" width="1200" height="1600">
+      <span class="work-view">View piece <span aria-hidden="true">↗</span></span>
+    </button>
+    <div class="work-meta"><h3>${item.title}</h3><span>${categoryNames[item.category]}</span></div>
+  </article>`).join('');
+
+document.querySelectorAll('[data-work-filter]').forEach(filter => filter.addEventListener('click', () => {
+  const activeFilter = document.querySelector('.work-filter.active');
+  activeFilter?.classList.remove('active');
+  activeFilter?.setAttribute('aria-pressed', 'false');
+  filter.classList.add('active');
+  filter.setAttribute('aria-pressed', 'true');
+  workGrid.querySelectorAll('.work-card').forEach(card => { card.hidden = filter.dataset.workFilter !== 'all' && card.dataset.category !== filter.dataset.workFilter; });
+}));
+
+const lightboxImage = document.querySelector('#work-dialog-image');
+const lightboxTitle = document.querySelector('#work-dialog-title');
+workGrid.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-work-item]');
+  if (!trigger) return;
+  const item = workItems[Number(trigger.dataset.workItem)];
+  lightboxImage.src = item.src;
+  lightboxImage.alt = trigger.querySelector('img').alt;
+  lightboxTitle.textContent = item.title;
+  openModal(workLightbox);
+});
 
 // Pill button groups inside Design Studio (category & scale)
 document.querySelectorAll('[data-pill-target]').forEach(group => {

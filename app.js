@@ -78,8 +78,8 @@ document.querySelectorAll('.filter').forEach(filter => filter.addEventListener('
 const workAssets = import.meta.glob('./src/assets/work/**/*.webp', { eager: true, query: '?url', import: 'default' });
 const workItems = Object.entries(workAssets).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([path, src], index) => {
   const category = path.split('/').at(-2);
-  const number = path.match(/piece-(\d+)\.webp$/)?.[1];
-  const title = number ? `Piece ${number}` : `Piece ${String(index + 1).padStart(2, '0')}`;
+  const slug = path.split('/').at(-1).replace(/\.webp$/, '').replace(/^\d+-/, '');
+  const title = slug ? slug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : `Piece ${String(index + 1).padStart(2, '0')}`;
   return { src, category, title, index };
 });
 const workGrid = document.querySelector('#work-grid');

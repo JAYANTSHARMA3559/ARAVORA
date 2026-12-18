@@ -7,6 +7,46 @@ const enquiryForm = document.querySelector('#enquiry-form');
 const designForm = document.querySelector('#design-form');
 const studioLeadForm = document.querySelector('#studio-lead-form');
 
+// Load GA4 only after a visitor opts in. Set VITE_GA_MEASUREMENT_ID at build time.
+const analyticsId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
+const consentPanel = document.querySelector('#analytics-consent');
+const analyticsSettings = document.querySelector('#analytics-settings');
+const consentKey = 'casashilp-analytics-consent';
+let analyticsReady = false;
+function startAnalytics() {
+  if (!/^G-[A-Z0-9]+$/.test(analyticsId || '') || analyticsReady) return;
+  analyticsReady = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function gtag(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('consent', 'update', { analytics_storage: 'granted' });
+  window.gtag('config', analyticsId);
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(analyticsId)}`;
+  document.head.append(script);
+}
+function track(eventName, params = {}) {
+  if (analyticsReady) window.gtag('event', eventName, params);
+}
+if (/^G-[A-Z0-9]+$/.test(analyticsId || '')) {
+  analyticsSettings.hidden = false;
+  const savedConsent = localStorage.getItem(consentKey);
+  if (savedConsent === 'granted') startAnalytics();
+  else if (!savedConsent) consentPanel.hidden = false;
+}
+document.querySelector('#analytics-allow').addEventListener('click', () => {
+  localStorage.setItem(consentKey, 'granted');
+  consentPanel.hidden = true;
+  startAnalytics();
+});
+document.querySelector('#analytics-decline').addEventListener('click', () => {
+  localStorage.setItem(consentKey, 'denied');
+  consentPanel.hidden = true;
+});
+analyticsSettings.addEventListener('click', () => { consentPanel.hidden = false; });
+document.querySelectorAll('[data-open-studio]').forEach(button => button.addEventListener('click', () => track('begin_custom_design')));
+
 document.querySelector('#year').textContent = new Date().getFullYear();
 
 menuButton.addEventListener('click', () => {
@@ -152,6 +192,7 @@ enquiryForm.addEventListener('submit', async event => {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) {
       status.textContent = 'Thank you. Your enquiry has been sent to our Udaipur studio.';
+      track('generate_lead', { form_name: 'enquiry' });
       enquiryForm.reset();
     } else if (data.configured === false) {
       status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@casashilp.com or message us on Instagram.';
@@ -392,6 +433,7 @@ studioLeadForm.addEventListener('submit', async event => {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok) {
       status.textContent = 'Design brief sent! Our Udaipur team will review dimensions, stone availability, and reply shortly.';
+      track('generate_lead', { form_name: 'custom_design_brief' });
       studioLeadForm.reset();
     } else if (data.configured === false) {
       status.textContent = 'Email delivery is not connected yet. Please use Instagram or email hello@casashilp.com with your brief.';

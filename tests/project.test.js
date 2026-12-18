@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 const read = (file) => readFile(new URL(`../${file}`, import.meta.url), 'utf8');
 test('homepage declares the expected title, collections, and interactive features', async () => {
   const html = await read('index.html');
-  assert.match(html, /<title>ARAVORA/);
+  assert.match(html, /<title>Casa Shilp/);
   assert.match(html, /rel="icon"[^>]*href="\/favicon\.svg"/);
   assert.match(html, /property="og:image"/);
   assert.ok(!html.includes('01 / 05'));

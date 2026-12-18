@@ -154,12 +154,12 @@ enquiryForm.addEventListener('submit', async event => {
       status.textContent = 'Thank you. Your enquiry has been sent to our Udaipur studio.';
       enquiryForm.reset();
     } else if (data.configured === false) {
-      status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@aravora.com or message us on Instagram.';
+      status.textContent = 'Your note is ready. Email delivery is not connected yet—please write to hello@casashilp.com or message us on Instagram.';
     } else {
-      status.textContent = data.error || 'Could not send right now. Please email hello@aravora.com.';
+      status.textContent = data.error || 'Could not send right now. Please email hello@casashilp.com.';
     }
   } catch {
-    status.textContent = 'Connection error. Please email hello@aravora.com or message us on Instagram.';
+    status.textContent = 'Connection error. Please email hello@casashilp.com or message us on Instagram.';
   } finally {
     submit.disabled = false;
   }
@@ -179,7 +179,7 @@ const refineButton = document.querySelector('#refine-concept');
 const rateHint = document.querySelector('.rate-hint');
 const instagramLink = document.querySelector('#studio-instagram');
 const instagramToast = document.querySelector('#instagram-copy-toast');
-let instagramMessage = 'Hello ARAVORA, I need a customized marble design. Can you help me bring my idea to life?';
+let instagramMessage = 'Hello Casa Shilp, I need a customized marble design. Can you help me bring my idea to life?';
 let instagramToastTimer;
 
 document.querySelectorAll('.instagram-chat').forEach(link => {
@@ -272,7 +272,7 @@ function readStudioPayload(tweak = '') {
 
 function updateInstagramMessage(payload, stoneLabel, finishLabel) {
   const lines = [
-    'Hello ARAVORA, I created a custom marble concept in your Design Studio:',
+    'Hello Casa Shilp, I created a custom marble concept in your Design Studio:',
     `• Category: ${payload.category}`,
     `• Stone: ${stoneLabel || payload.stone}`,
     `• Finish: ${finishLabel || payload.finish}`,
@@ -394,12 +394,12 @@ studioLeadForm.addEventListener('submit', async event => {
       status.textContent = 'Design brief sent! Our Udaipur team will review dimensions, stone availability, and reply shortly.';
       studioLeadForm.reset();
     } else if (data.configured === false) {
-      status.textContent = 'Email delivery is not connected yet. Please use Instagram or email hello@aravora.com with your brief.';
+      status.textContent = 'Email delivery is not connected yet. Please use Instagram or email hello@casashilp.com with your brief.';
     } else {
-      status.textContent = data.error || 'Could not send brief right now. Please try Instagram or email hello@aravora.com.';
+      status.textContent = data.error || 'Could not send brief right now. Please try Instagram or email hello@casashilp.com.';
     }
   } catch {
-    status.textContent = 'Connection error. Please try Instagram or email hello@aravora.com.';
+    status.textContent = 'Connection error. Please try Instagram or email hello@casashilp.com.';
   } finally {
     submit.disabled = false;
   }

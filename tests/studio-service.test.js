@@ -154,8 +154,8 @@ test('submitStudioBrief sends Resend email with concept and reference attachment
     {
       env: {
         RESEND_API_KEY: 're_test_123',
-        STUDIO_EMAIL_TO: 'studio@aravora.com',
-        STUDIO_EMAIL_FROM: 'ARAVORA <noreply@aravora.com>',
+        STUDIO_EMAIL_TO: 'studio@casashilp.com',
+        STUDIO_EMAIL_FROM: 'Casa Shilp <noreply@casashilp.com>',
       },
       fetchImpl: mockFetch,
     }
@@ -163,9 +163,9 @@ test('submitStudioBrief sends Resend email with concept and reference attachment
 
   assert.equal(res.ok, true);
   assert.equal(res.id, 'email_123');
-  assert.deepEqual(sentBody.to, ['studio@aravora.com']);
+  assert.deepEqual(sentBody.to, ['studio@casashilp.com']);
   assert.equal(sentBody.reply_to, 'aarav@example.com');
   assert.equal(sentBody.attachments.length, 2);
-  assert.equal(sentBody.attachments[0].filename, 'aravora-concept.png');
+  assert.equal(sentBody.attachments[0].filename, 'casa-shilp-concept.png');
   assert.equal(sentBody.attachments[1].filename, 'customer-reference.png');
 });

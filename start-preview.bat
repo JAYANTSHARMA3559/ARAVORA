@@ -16,7 +16,7 @@ if not exist "node_modules\vite\bin\vite.js" (
     exit /b 1
   )
 )
-start "ARAVORA local preview" cmd /k "cd /d "%~dp0" && npm run dev"
+start "Casa Shilp local preview" cmd /k "cd /d "%~dp0" && npm run dev"
 timeout /t 3 /nobreak >nul
 start "" "http://127.0.0.1:4174/"
 echo Website: http://127.0.0.1:4174/

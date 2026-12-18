@@ -1,4 +1,4 @@
-# ARAVORA website
+# Casa Shilp website
 
 ## Requirements
 
@@ -36,7 +36,7 @@ Without these keys set, the Design Studio runs in local illustrative preview mod
 
 ## Deploy to Vercel
 
-The repository includes `vercel.json` configured for a Vite static build. From this folder, install the Vercel CLI and deploy:
+The repository includes `vercel.json` configured for a Vite static build. The production domain is <https://casashilp.com/>. DNS is managed at the domain registrar and must point to the Vercel records shown by `vercel domains verify casashilp.com`. From this folder, install the Vercel CLI and deploy:
 
 ```sh
 npm install --global vercel

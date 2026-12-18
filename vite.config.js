@@ -2,9 +2,9 @@ import { defineConfig, loadEnv } from 'vite';
 import { resolve } from 'node:path';
 import { handleGenerateConcept, handleSubmitDesign } from './lib/http-helpers.js';
 
-function aravoraLocalApiPlugin() {
+function casaShilpLocalApiPlugin() {
   return {
-    name: 'aravora-local-api',
+    name: 'casa-shilp-local-api',
     configureServer(server) {
       const env = { ...process.env, ...loadEnv(server.config.mode, process.cwd(), '') };
       server.middlewares.use(async (req, res, next) => {
@@ -18,7 +18,7 @@ function aravoraLocalApiPlugin() {
 }
 
 export default defineConfig({
-  plugins: [aravoraLocalApiPlugin()],
+  plugins: [casaShilpLocalApiPlugin()],
   server: { host: '127.0.0.1', port: 4174, strictPort: true },
   preview: { host: '127.0.0.1', port: 4174, strictPort: true },
   build: {

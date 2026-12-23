@@ -25,6 +25,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(process.cwd(), 'index.html'),
+        homeDecor: resolve(process.cwd(), 'marble-home-decor/index.html'),
+        homeAccessories: resolve(process.cwd(), 'marble-home-accessories/index.html'),
+        homeMandirs: resolve(process.cwd(), 'marble-home-mandirs/index.html'),
         test: resolve(process.cwd(), 'test.html'),
       },
     },

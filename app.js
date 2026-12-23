@@ -7,6 +7,61 @@ const enquiryForm = document.querySelector('#enquiry-form');
 const designForm = document.querySelector('#design-form');
 const studioLeadForm = document.querySelector('#studio-lead-form');
 
+const heroSlideshow = document.querySelector('#hero-slideshow');
+if (heroSlideshow) {
+  const slides = [...heroSlideshow.querySelectorAll('.hero-slide')];
+  const previousButton = document.querySelector('[data-hero-prev]');
+  const nextButton = document.querySelector('[data-hero-next]');
+  const toggleButton = document.querySelector('[data-hero-toggle]');
+  const count = document.querySelector('[data-hero-count]');
+  const caption = document.querySelector('[data-hero-caption]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let activeSlide = 0;
+  let timer;
+  let userPaused = false;
+
+  function showSlide(index) {
+    activeSlide = (index + slides.length) % slides.length;
+    slides.forEach((slide, slideIndex) => {
+      const isActive = slideIndex === activeSlide;
+      slide.classList.toggle('is-active', isActive);
+      slide.setAttribute('aria-hidden', String(!isActive));
+    });
+    count.textContent = `${String(activeSlide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+    caption.textContent = slides[activeSlide].dataset.caption;
+  }
+
+  function stopTimer() {
+    window.clearInterval(timer);
+    timer = undefined;
+  }
+
+  function startTimer() {
+    stopTimer();
+    if (userPaused || reduceMotion.matches || document.hidden) return;
+    timer = window.setInterval(() => showSlide(activeSlide + 1), 5600);
+  }
+
+  previousButton.addEventListener('click', () => { showSlide(activeSlide - 1); startTimer(); });
+  nextButton.addEventListener('click', () => { showSlide(activeSlide + 1); startTimer(); });
+  toggleButton.addEventListener('click', () => {
+    userPaused = !userPaused;
+    toggleButton.setAttribute('aria-pressed', String(userPaused));
+    toggleButton.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+    toggleButton.textContent = userPaused ? '▶' : 'Ⅱ';
+    startTimer();
+  });
+  reduceMotion.addEventListener?.('change', startTimer);
+  document.addEventListener('visibilitychange', startTimer);
+  heroSlideshow.addEventListener('mouseenter', stopTimer);
+  heroSlideshow.addEventListener('mouseleave', startTimer);
+  heroSlideshow.addEventListener('focusin', stopTimer);
+  heroSlideshow.addEventListener('focusout', event => {
+    if (!heroSlideshow.contains(event.relatedTarget)) startTimer();
+  });
+  startTimer();
+}
+
 // Load GA4 only after a visitor opts in. Set VITE_GA_MEASUREMENT_ID at build time.
 const analyticsId = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim();
 const consentPanel = document.querySelector('#analytics-consent');

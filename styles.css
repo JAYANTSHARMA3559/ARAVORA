@@ -137,3 +137,18 @@
 .article-related{display:flex;gap:22px;flex-wrap:wrap;margin-top:40px;border-top:1px solid var(--line);padding-top:20px}
 .article-related a{font-size:11px;border-bottom:1px solid var(--gold);padding-bottom:5px}
 @media(max-width:650px){.journal-grid,.article-gallery{grid-template-columns:1fr}.journal-grid{padding-bottom:65px}.journal-intro{padding-top:50px}.article-body{padding-bottom:65px}.category-page .main-nav{gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:65%}}
+/* Portfolio-led hero slideshow */
+.hero{background:#282923}
+.hero-slideshow{position:absolute;inset:0 0 0 43%;overflow:hidden;background:var(--ivory)}
+.hero-slide{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;object-position:center;background:var(--ivory);opacity:0;transform:scale(1.025);transition:opacity 1s ease,transform 7s ease;pointer-events:none}
+.hero-slide.is-active{opacity:1;transform:scale(1)}
+.hero-shade{background:linear-gradient(90deg,#282923 0%,#282923 31%,rgba(40,41,35,.97) 39%,rgba(40,41,35,.58) 52%,rgba(40,41,35,.08) 69%,transparent 80%),linear-gradient(0deg,rgba(0,0,0,.22),transparent 24%)}
+.hero-content{z-index:2;max-width:min(660px,55vw)}
+.hero-note{z-index:2;width:calc(100% - var(--pad)*2)}
+.hero-controls{position:absolute;z-index:3;right:var(--pad);top:24px;display:flex;align-items:center;gap:9px;color:#fff}
+.hero-controls button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(37,38,34,.42);color:#fff;cursor:pointer;transition:background .2s,border-color .2s}
+.hero-controls button:hover,.hero-controls button:focus-visible{background:#252622;border-color:#fff}
+.hero-controls [data-hero-count]{min-width:47px;text-align:center;font-size:9px;letter-spacing:.12em;text-shadow:0 1px 4px #252622}
+.hero-work-label{position:absolute;z-index:2;right:var(--pad);bottom:32px;color:#f5f2ec;font-size:8px;letter-spacing:.16em;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+@media(max-width:680px){.hero-slideshow{inset:0}.hero-shade{background:linear-gradient(90deg,rgba(30,31,27,.82),rgba(30,31,27,.48) 58%,rgba(30,31,27,.2)),linear-gradient(0deg,rgba(0,0,0,.34),transparent 35%)}.hero-content{max-width:none}.hero-controls{right:24px;top:16px}.hero-controls button{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){.hero-slide,.hero-slide.is-active{transition:none;transform:none}}

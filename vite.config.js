@@ -38,6 +38,7 @@ export default defineConfig({
         shipMandir: resolve(process.cwd(), 'journal/shipping-marble-mandir-from-india/index.html'),
         customMarbleDesign: resolve(process.cwd(), 'journal/custom-marble-design/index.html'),
         marbleSculpturesDecor: resolve(process.cwd(), 'journal/marble-sculptures-decorative-objects/index.html'),
+        marbleCandleHolders: resolve(process.cwd(), 'journal/marble-candle-holders/index.html'),
         test: resolve(process.cwd(), 'test.html'),
       },
     },

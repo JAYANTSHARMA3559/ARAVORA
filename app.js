@@ -13,6 +13,14 @@ const consentPanel = document.querySelector('#analytics-consent');
 const analyticsSettings = document.querySelector('#analytics-settings');
 const consentKey = 'casashilp-analytics-consent';
 let analyticsReady = false;
+function readAnalyticsConsent() {
+  try { return window.localStorage.getItem(consentKey); }
+  catch { return null; }
+}
+function saveAnalyticsConsent(value) {
+  try { window.localStorage.setItem(consentKey, value); }
+  catch { /* The choice still applies for this page session when storage is blocked. */ }
+}
 function startAnalytics() {
   if (!/^G-[A-Z0-9]+$/.test(analyticsId || '') || analyticsReady) return;
   analyticsReady = true;
@@ -31,17 +39,17 @@ function track(eventName, params = {}) {
 }
 if (/^G-[A-Z0-9]+$/.test(analyticsId || '')) {
   analyticsSettings.hidden = false;
-  const savedConsent = localStorage.getItem(consentKey);
+  const savedConsent = readAnalyticsConsent();
   if (savedConsent === 'granted') startAnalytics();
   else if (!savedConsent) consentPanel.hidden = false;
 }
 document.querySelector('#analytics-allow').addEventListener('click', () => {
-  localStorage.setItem(consentKey, 'granted');
+  saveAnalyticsConsent('granted');
   consentPanel.hidden = true;
   startAnalytics();
 });
 document.querySelector('#analytics-decline').addEventListener('click', () => {
-  localStorage.setItem(consentKey, 'denied');
+  saveAnalyticsConsent('denied');
   consentPanel.hidden = true;
 });
 analyticsSettings.addEventListener('click', () => { consentPanel.hidden = false; });

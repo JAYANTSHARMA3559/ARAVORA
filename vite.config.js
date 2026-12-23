@@ -36,6 +36,8 @@ export default defineConfig({
         vastuMandir: resolve(process.cwd(), 'journal/mandir-placement-home-vastu/index.html'),
         careMarbleDecor: resolve(process.cwd(), 'journal/how-to-care-for-marble-decor/index.html'),
         shipMandir: resolve(process.cwd(), 'journal/shipping-marble-mandir-from-india/index.html'),
+        customMarbleDesign: resolve(process.cwd(), 'journal/custom-marble-design/index.html'),
+        marbleSculpturesDecor: resolve(process.cwd(), 'journal/marble-sculptures-decorative-objects/index.html'),
         test: resolve(process.cwd(), 'test.html'),
       },
     },

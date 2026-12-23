@@ -152,3 +152,7 @@
 .hero-note [data-hero-caption]{max-width:56%;text-align:right;text-shadow:0 1px 5px rgba(0,0,0,.65)}
 @media(max-width:680px){.hero-slideshow{inset:0}.hero-shade{background:linear-gradient(90deg,rgba(30,31,27,.82),rgba(30,31,27,.48) 58%,rgba(30,31,27,.2)),linear-gradient(0deg,rgba(0,0,0,.34),transparent 35%)}.hero-content{max-width:none}.hero-controls{right:24px;top:16px}.hero-controls button{width:34px;height:34px}.hero-note{gap:14px;font-size:7px}.hero-note [data-hero-caption]{max-width:58%}}
 @media(prefers-reduced-motion:reduce){.hero-slide,.hero-slide.is-active{transition:none;transform:none}}
+.hero-location{margin:18px 0 0;display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.82);font-size:9px;letter-spacing:.16em}
+.hero-location:before{content:"";display:block;width:20px;height:1px;background:var(--gold)}
+.hero-note{justify-content:flex-end}
+@media(max-width:680px){.hero-location{margin-top:15px;font-size:8px}}

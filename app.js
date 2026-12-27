@@ -293,7 +293,7 @@ document.querySelectorAll('.instagram-chat').forEach(link => {
     clearTimeout(instagramToastTimer);
     try {
       await navigator.clipboard.writeText(instagramMessage);
-      instagramToast.textContent = 'Suggested message copied. Paste it into your Instagram DM with @packora07.';
+      instagramToast.textContent = 'Suggested message copied. Paste it into your Instagram DM with @casashilp.';
     } catch {
       instagramToast.textContent = `Instagram DM opened. Suggested message: “${instagramMessage}”`;
     }
@@ -385,7 +385,7 @@ function updateInstagramMessage(payload, stoneLabel, finishLabel) {
   ];
   if (payload.tweak) lines.push(`• Refinement: ${payload.tweak}`);
   instagramMessage = lines.join('\n');
-  instagramLink.href = 'https://ig.me/m/packora07';
+  instagramLink.href = 'https://www.instagram.com/casashilp/';
 }
 
 async function runConceptGeneration({ tweak = '' } = {}) {

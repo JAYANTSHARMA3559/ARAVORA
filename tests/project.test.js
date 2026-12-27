@@ -59,7 +59,7 @@ test('client interaction script contains validated UI handlers', async () => {
 });
 test('Instagram chat buttons target the requested DM and copy a message', async () => {
   const [html, js] = await Promise.all([read('index.html'), read('app.js')]);
-  assert.ok(html.includes('https://ig.me/m/packora07'));
+  assert.ok(html.includes('https://www.instagram.com/casashilp/'));
   assert.ok(html.includes('Chat on Instagram'));
   assert.ok(!html.includes('instagram-hint'));
   assert.ok(!html.includes('Chat on WhatsApp') && !html.includes('wa.me/'));
